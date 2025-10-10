@@ -8,20 +8,31 @@ datasource db {
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  password      String
-  name          String
-  phone         String?
-  role          UserRole       @default(VOTER)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  panchayatId   String?
-  complaints    Complaint[]
-  queries       Query[]
-  queryUpdates  QueryUpdate[]
-  ratings       Rating[]
-  panchayat     Panchayat?     @relation(fields: [panchayatId], references: [id])
+  id                 String                @id @default(cuid())
+  email              String                @unique
+  password           String
+  name               String
+  phone              String?
+  role               UserRole              @default(VOTER)
+  status             UserStatus            @default(ACTIVE)
+  wardNumber         Int                   @default(1)
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  panchayatId        String?
+  auditLogs          AuditLog[]
+  complaints         Complaint[]
+  notifications      Notification[]
+  relatedNotifications Notification[]      @relation("NotificationRelatedUser")
+  queries            Query[]
+  queryUpdates       QueryUpdate[]
+  upvotes            QueryUpvote[]
+  ratings            Rating[]
+  comments           Comment[]
+  likes              QueryLike[]
+  queryRatings       QueryRating[]
+  ngoRatings         NgoRating[]
+  panchayat          Panchayat?            @relation(fields: [panchayatId], references: [id])
+  notificationPreference NotificationPreference?
 
   @@map("users")
 }
@@ -75,6 +86,8 @@ model Office {
   panchayat    Panchayat  @relation(fields: [panchayatId], references: [id])
   queries      Query[]
   ratings      Rating[]
+  assignedQueries QueryOfficeAssignment[]
+  queryRatings    QueryRating[]
 
   @@map("offices")
 }
@@ -95,20 +108,75 @@ model Query {
   acceptedAt       DateTime?
   resolvedAt       DateTime?
   closedAt         DateTime?
-  attachments      String[]       @default([])
+  attachments      Attachment[]
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   userId           String
   departmentId     String?
   officeId         String?
   panchayatId      String?
+  upvoteCount      Int            @default(0)
+  hasReachedThreshold Boolean      @default(false)
+  likeCount        Int            @default(0)
+  commentCount     Int            @default(0)
+  shareCount       Int            @default(0)
+  retweetCount     Int            @default(0)
+  isRetweet        Boolean        @default(false)
+  originalQueryId  String?
+  wardNumber       Int?
+  notifications    Notification[]
   department       Department?    @relation(fields: [departmentId], references: [id])
   office           Office?        @relation(fields: [officeId], references: [id])
   panchayat        Panchayat?     @relation(fields: [panchayatId], references: [id])
   user             User           @relation(fields: [userId], references: [id])
   updates          QueryUpdate[]
+  upvotes          QueryUpvote[]
+  likes            QueryLike[]
+  comments         Comment[]
+  complaints       Complaint[]
+  // New relations for assigned offices and NGOs
+  assignedOffices  QueryOfficeAssignment[]
+  assignedNgos     QueryNgoAssignment[]
+  queryRatings     QueryRating[]
 
   @@map("queries")
+}
+
+model QueryUpvote {
+  id        String   @id @default(cuid())
+  queryId   String
+  userId    String
+  createdAt DateTime @default(now())
+  query     Query    @relation(fields: [queryId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([queryId, userId])
+  @@map("query_upvotes")
+}
+
+model QueryLike {
+  id        String   @id @default(cuid())
+  queryId   String
+  userId    String
+  createdAt DateTime @default(now())
+  query     Query    @relation(fields: [queryId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([queryId, userId])
+  @@map("query_likes")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  queryId   String
+  userId    String
+  query     Query    @relation(fields: [queryId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@map("comments")
 }
 
 model QueryUpdate {
@@ -116,7 +184,7 @@ model QueryUpdate {
   status           QueryStatus?
   note             String?
   budgetSpentDelta Float?
-  attachments      String[]     @default([])
+  attachments      Attachment[]
   createdAt        DateTime     @default(now())
   queryId          String
   userId           String
@@ -124,6 +192,23 @@ model QueryUpdate {
   user             User         @relation(fields: [userId], references: [id])
 
   @@map("query_updates")
+}
+
+model Attachment {
+  id          String       @id @default(cuid())
+  url         String
+  filename    String
+  type        String
+  size        Int
+  publicId    String?      // Cloudinary public ID
+  queryId     String?
+  queryUpdateId String?
+  query       Query?       @relation(fields: [queryId], references: [id], onDelete: Cascade)
+  queryUpdate QueryUpdate? @relation(fields: [queryUpdateId], references: [id], onDelete: Cascade)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@map("attachments")
 }
 
 model Complaint {
@@ -136,7 +221,9 @@ model Complaint {
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
   userId      String
+  queryId     String?
   user        User            @relation(fields: [userId], references: [id])
+  query       Query?          @relation(fields: [queryId], references: [id])
 
   @@map("complaints")
 }
@@ -168,6 +255,9 @@ model NGO {
   website      String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  assignedQueries QueryNgoAssignment[]
+  ngoRatings      NgoRating[]
+  queryRatings    QueryRating[]  // Add missing relation
 
   @@map("ngos")
 }
@@ -187,10 +277,67 @@ model ServiceStat {
   @@map("service_stats")
 }
 
+model Notification {
+  id            String   @id @default(cuid())
+  title         String
+  message       String
+  isRead        Boolean  @default(false)
+  type          String   // e.g., 'QUERY_UPDATE', 'COMMENT', 'LIKE', 'SHARE', 'MENTION', 'ASSIGNMENT'
+  metadata      Json?
+  createdAt     DateTime @default(now())
+  userId        String
+  queryId       String?
+  query         Query?   @relation(fields: [queryId], references: [id])
+  user          User     @relation(fields: [userId], references: [id])
+  relatedUserId String?
+  relatedUser   User?    @relation("NotificationRelatedUser", fields: [relatedUserId], references: [id])
+
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailEnabled      Boolean  @default(true)
+  pushEnabled       Boolean  @default(true)
+  inAppEnabled      Boolean  @default(true)
+  queryUpdates      Boolean  @default(true)
+  comments          Boolean  @default(true)
+  likes             Boolean  @default(true)
+  shares            Boolean  @default(true)
+  mentions          Boolean  @default(true)
+  assignments       Boolean  @default(true)
+  statusChanges     Boolean  @default(true)
+  weeklyDigest      Boolean  @default(true)
+  marketing         Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("notification_preferences")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  details   String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
 enum UserRole {
   VOTER
   PANCHAYAT
   ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  BANNED
 }
 
 enum QueryStatus {
@@ -208,4 +355,68 @@ enum ComplaintStatus {
   UNDER_REVIEW
   RESOLVED
   CLOSED
+}
+
+// New models for office and NGO assignments
+model QueryOfficeAssignment {
+  id        String   @id @default(cuid())
+  queryId   String
+  officeId  String
+  assignedAt DateTime @default(now())
+  assignedBy String   // User ID of who assigned
+  query     Query    @relation(fields: [queryId], references: [id], onDelete: Cascade)
+  office    Office   @relation(fields: [officeId], references: [id])
+
+  @@unique([queryId, officeId])
+  @@map("query_office_assignments")
+}
+
+model QueryNgoAssignment {
+  id        String   @id @default(cuid())
+  queryId   String
+  ngoId     String
+  assignedAt DateTime @default(now())
+  assignedBy String   // User ID of who assigned
+  query     Query    @relation(fields: [queryId], references: [id], onDelete: Cascade)
+  ngo       NGO      @relation(fields: [ngoId], references: [id])
+
+  @@unique([queryId, ngoId])
+  @@map("query_ngo_assignments")
+}
+
+// New rating system for queries
+model QueryRating {
+  id        String   @id @default(cuid())
+  queryId   String
+  userId    String
+  officeId  String?
+  ngoId     String?
+  rating    Int      // 1-5 rating
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  query     Query    @relation(fields: [queryId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
+  office    Office?  @relation(fields: [officeId], references: [id])
+  ngo       NGO?     @relation(fields: [ngoId], references: [id])
+
+  @@unique([queryId, userId, officeId])
+  @@unique([queryId, userId, ngoId])
+  @@map("query_ratings")
+}
+
+// NGO ratings (separate from office ratings)
+model NgoRating {
+  id        String   @id @default(cuid())
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  ngoId     String
+  ngo       NGO      @relation(fields: [ngoId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, ngoId])
+  @@map("ngo_ratings")
 }
