@@ -1,5 +1,4 @@
 import { z } from "zod"
-import { UserRole, QueryStatus, ComplaintStatus } from "@prisma/client"
 
 // Auth schemas
 export const loginSchema = z.object({
@@ -15,4 +14,3 @@ export const registerSchema = z.object({
   panchayatId: z.string().min(1, "Please select a Panchayat"),
   wardNumber: z.number().int().min(1, "Ward number must be a positive integer"),
 })
-
