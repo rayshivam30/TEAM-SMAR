@@ -16,16 +16,10 @@ export const registerSchema = z.object({
   wardNumber: z.number().int().min(1, "Ward number must be a positive integer"),
 })
 
-// Query schemas
 export const createQuerySchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters long."),
   description: z.string().min(10, "Description must be at least 10 characters"),
 
-  // --- CHANGE IS HERE ---
-  // REMOVED: The old 'panchayatName' input field validation.
-  // panchayatName: z.string().min(3, "Panchayat name must be at least 3 characters.").max(100),
-  
-  // ADDED: The new 'panchayatId' validation for the dropdown selector.
   panchayatId: z.string().min(1, "Please select a Panchayat from the list."),
   
   wardNumber: z.number().int().min(1, "Ward number must be a positive integer"),
@@ -80,27 +74,6 @@ export const complaintUpdateSchema = z.object({
   status: z.nativeEnum(ComplaintStatus),
   resolutionNote: z.string().optional(),
 })
-
-// Rating schema
-export const createRatingSchema = z.object({
-  rating: z.number().min(1).max(5),
-  comment: z.string().optional(),
-  officeId: z.string(),
-})
-
-// Office schema
-export const createOfficeSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  address: z.string().min(5, "Address must be at least 5 characters"),
-  latitude: z.number(),
-  longitude: z.number(),
-  contactPhone: z.string().optional(),
-  contactEmail: z.string().email().optional(),
-  workingHours: z.string().optional(),
-  departmentId: z.string(),
-  panchayatId: z.string(),
-})
-
 // User creation schema (for admin)
 export const createUserSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -118,49 +91,4 @@ export const updateUserSchema = z.object({
   phone: z.string().optional(),
   panchayatId: z.string().min(1, "Please select a Panchayat").optional(),
   wardNumber: z.number().int().min(1, "Ward number must be a positive integer").optional(),
-})
-
-// NGO schema
-export const createNGOSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  focusArea: z.string().min(2, "Focus area is required"),
-  coverage: z.string().min(2, "Coverage area is required"),
-  contactName: z.string().min(2, "Contact name is required"),
-  contactEmail: z.string().email("Invalid email address"),
-  contactPhone: z.string().min(10, "Valid phone number is required"),
-  address: z.string().optional(),
-  website: z.string().url().optional(),
-})
-
-export const ngoSchema = createNGOSchema
-
-// Service stat schema
-export const serviceStatSchema = z.object({
-  category: z.string().min(2, "Category is required"),
-  metric: z.string().min(2, "Metric is required"),
-  value: z.number().min(0, "Value must be non-negative"),
-  unit: z.string().optional(),
-})
-
-// Query assignment schema
-export const queryAssignmentSchema = z.object({
-  officeIds: z.array(z.string()).optional(),
-  ngoIds: z.array(z.string()).optional(),
-})
-
-// Query rating schema
-export const queryRatingSchema = z.object({
-  ratings: z.array(z.object({
-    officeId: z.string().optional(),
-    ngoId: z.string().optional(),
-    rating: z.number().min(1).max(5),
-    comment: z.string().optional(),
-  })).min(1, "At least one rating is required"),
-})
-
-// NGO rating schema  
-export const createNgoRatingSchema = z.object({
-  rating: z.number().min(1).max(5),
-  comment: z.string().optional(),
-  ngoId: z.string(),
 })
