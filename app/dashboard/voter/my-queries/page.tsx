@@ -63,6 +63,11 @@ export default function VoterMyQueriesPage() {
 
   useEffect(() => {
     async function fetchQueries() {
+      if (!authUser) {
+        console.error('User not authenticated');
+        return;
+      }
+
       try {
         const url = new URL('/api/queries', window.location.origin);
         url.searchParams.append('scope', 'user');
@@ -70,7 +75,19 @@ export default function VoterMyQueriesPage() {
           url.searchParams.append('status', statusFilter);
         }
         
-        const response = await fetch(url.toString());
+        const headers: Record<string, string> = {
+          'x-user-id': authUser.id,
+          'x-user-role': 'VOTER'
+        };
+
+        if (authUser.panchayat?.id) {
+          headers['x-user-panchayat-id'] = authUser.panchayat.id;
+        }
+
+        const response = await fetch(url.toString(), {
+          headers
+        });
+
         if (!response.ok) {
           throw new Error('Failed to fetch queries');
         }
