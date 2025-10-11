@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { Bell, Users, FileText, Building2, AlertTriangle, Activity, Clock } from "lucide-react"
+import { Bell, Users, FileText, Building2, AlertTriangle, Activity, Clock, BarChart3 } from "lucide-react"
 
 // This function now fetches real data
 async function getAdminStats() {
@@ -138,6 +138,12 @@ export default async function AdminDashboard() {
               <Link href="/dashboard/admin/panchayats">
                 <Building2 className="mr-2 h-4 w-4" />
                 Manage Panchayats
+              </Link>
+            </Button>
+            <Button className="w-full justify-start bg-transparent min-h-10" variant="outline" asChild>
+              <Link href="/dashboard/admin/service-stats">
+                <BarChart3 className="mr-2 h-4 w-4" />
+                Service Statistics
               </Link>
             </Button>
             <Button className="w-full justify-start bg-transparent min-h-10" variant="outline" asChild>
