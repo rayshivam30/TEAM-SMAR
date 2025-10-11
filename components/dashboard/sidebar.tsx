@@ -68,6 +68,7 @@ const adminNavItems: NavItem[] = [
   { href: "/dashboard/admin/complaints", label: "Complaints", icon: MessageSquare },
   { href: "/dashboard/admin/users", label: "Manage Users", icon: Users },
   { href: "/dashboard/admin/panchayats", label: "Manage Panchayats", icon: Building2 },
+  { href: "/dashboard/admin/service-stats", label: "Service Statistics", icon: BarChart3 },
   { href: "/dashboard/admin/ngos", label: "NGOs", icon: Building2 },
 ]
 
