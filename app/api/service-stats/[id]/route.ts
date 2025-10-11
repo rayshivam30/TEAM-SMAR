@@ -18,7 +18,7 @@ export async function DELETE(
       )
     }
 
-    const statId = params.id
+    const { id: statId } = await params
 
     if (!statId) {
       return NextResponse.json(

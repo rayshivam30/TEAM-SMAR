@@ -37,6 +37,15 @@ interface QueryWithRelations {
     id: string
     name: string
   } | null
+  office: {
+    id: string
+    name: string
+    address: string
+    department: {
+      id: string
+      name: string
+    }
+  } | null
   updates: Array<{
     id: string
     note: string
@@ -73,12 +82,12 @@ const statusVariant = {
   RESOLVED: 'bg-green-100 text-green-800 hover:bg-green-200',
   REJECTED: 'bg-red-100 text-red-800 hover:bg-red-200',
   CLOSED: 'bg-gray-100 text-gray-800 hover:bg-gray-200',
-  
+
 }
 
 export default async function QueryDetailsPage({ params }: { params: { id: string } }) {
   const authUser = await getAuthUser()
-  
+
   if (!authUser) {
     redirect("/auth/login")
   }
@@ -116,6 +125,11 @@ export default async function QueryDetailsPage({ params }: { params: { id: strin
           }
         },
         attachments: true,
+        office: {
+          include: {
+            department: true
+          }
+        },
         assignedOffices: {
           include: {
             office: {
@@ -162,7 +176,7 @@ export default async function QueryDetailsPage({ params }: { params: { id: strin
                 </div>
               </div>
               <div className="flex justify-end">
-                <SocialActions 
+                <SocialActions
                   queryId={query.id}
                   initialUpvotes={query.upvoteCount}
                   initialLikes={0}
@@ -172,7 +186,7 @@ export default async function QueryDetailsPage({ params }: { params: { id: strin
               </div>
             </div>
           </CardHeader>
-          
+
           <CardContent className="pt-6">
             <div className="prose max-w-none mb-8">
               <div className="bg-gray-50 p-6 rounded-lg border border-gray-100 dark:bg-black dark:border-gray-800">
@@ -222,13 +236,13 @@ export default async function QueryDetailsPage({ params }: { params: { id: strin
                       {query.panchayat?.district || 'N/A'}, {query.panchayat?.state || 'N/A'}
                     </p>
                   </div>
-                  
+
                   {/* Map display when coordinates are available */}
                   <div className="mt-4 dark:bg-black">
                     <p className="text-sm font-medium text-gray-500 mb-2 dark:text-white/50">Location on Map</p>
-                    <QueryLocationMap 
-                      latitude={query.latitude} 
-                      longitude={query.longitude} 
+                    <QueryLocationMap
+                      latitude={query.latitude}
+                      longitude={query.longitude}
                       title={query.title}
                       panchayatName={query.panchayat?.name}
                     />
@@ -254,23 +268,54 @@ export default async function QueryDetailsPage({ params }: { params: { id: strin
                   </div>
                 </div>
               )}
-              
+
               {/* Add Assigned Office Information */}
-              {query.assignedOffices && query.assignedOffices.length > 0 && (
+              {((query.assignedOffices && query.assignedOffices.length > 0) || query.office) && (
                 <div className="bg-white p-5 rounded-lg border border-gray-100 shadow-sm mt-4 md:mt-0 dark:bg-black dark:border-gray-800">
                   <h3 className="text-sm font-medium text-gray-500 flex items-center mb-3 dark:text-white/50">
                     <Building className="mr-2 h-4 w-4 text-indigo-500" />
-                    Assigned Office
+                    Assigned Office{((query.assignedOffices?.length || 0) + (query.office ? 1 : 0)) > 1 ? 's' : ''}
                   </h3>
                   <div className="space-y-3">
-                    {query.assignedOffices.map((assignment) => (
+                    {/* Show direct office assignment */}
+                    {query.office && (
+                      <div key={query.office.id} className="border-l-2 border-indigo-400 pl-3">
+                        <p className="font-medium text-gray-900 dark:text-white">{query.office.name}</p>
+                        <p className="text-sm text-gray-500">{query.office.address}</p>
+                        <p className="text-xs text-gray-400 mt-1">
+                          {query.office.department?.name || 'Department not specified'}
+                        </p>
+
+                        {/* Rating Section for Resolved Queries */}
+                        {query.status === 'RESOLVED' && (
+                          <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+                            <h4 className="text-sm font-medium text-gray-700 mb-2 flex items-center dark:text-white/50">
+                              <Star className="h-4 w-4 text-yellow-500 mr-1" />
+                              Rate this Office
+                            </h4>
+                            <p className="text-xs text-gray-500 mb-2 dark:text-white/50">
+                              How would you rate the service provided by {query.office.name}?
+                            </p>
+                            <RatingForm
+                              officeId={query.office.id}
+                              officeName={query.office.name}
+                              departmentName={query.office.department?.name || 'the department'}
+                              queryId={query.id}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Show explicit office assignments */}
+                    {query.assignedOffices?.map((assignment) => (
                       <div key={assignment.office.id} className="border-l-2 border-indigo-400 pl-3">
                         <p className="font-medium text-gray-900 dark:text-white">{assignment.office.name}</p>
-                        <p className="text-sm text-gray-500">{assignment.office.address}</p>
+                        <p className="text-sm text-gray-500">{assignment.office.address || 'Address not available'}</p>
                         <p className="text-xs text-gray-400 mt-1">
                           {assignment.office.department?.name || 'Department not specified'}
                         </p>
-                        
+
                         {/* Rating Section for Resolved Queries */}
                         {query.status === 'RESOLVED' && (
                           <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
@@ -281,7 +326,7 @@ export default async function QueryDetailsPage({ params }: { params: { id: strin
                             <p className="text-xs text-gray-500 mb-2 dark:text-white/50">
                               How would you rate the service provided by {assignment.office.name}?
                             </p>
-                            <RatingForm 
+                            <RatingForm
                               officeId={assignment.office.id}
                               officeName={assignment.office.name}
                               departmentName={assignment.office.department?.name || 'the department'}

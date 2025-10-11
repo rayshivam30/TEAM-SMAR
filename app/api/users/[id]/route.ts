@@ -18,7 +18,8 @@ export async function PATCH(
     }
 
     // Check if user is updating their own profile
-    if (currentUser.userId !== params.id) {
+    const { id } = await params
+    if (currentUser.userId !== id) {
       return NextResponse.json(
         { error: { code: "FORBIDDEN", message: "You can only update your own profile" } },
         { status: 403 }

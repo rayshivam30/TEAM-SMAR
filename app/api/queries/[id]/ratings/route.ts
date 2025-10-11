@@ -35,6 +35,7 @@ export async function POST(
     const query = await prisma.query.findUnique({
       where: { id: queryId },
       include: {
+        office: true,
         assignedOffices: {
           include: {
             office: true
@@ -74,6 +75,11 @@ export async function POST(
     // Validate that all rated offices/NGOs were actually assigned to this query
     const assignedOfficeIds = new Set(query.assignedOffices.map(a => a.officeId))
     const assignedNgoIds = new Set(query.assignedNgos.map(a => a.ngoId))
+    
+    // Also include direct office assignment
+    if (query.officeId) {
+      assignedOfficeIds.add(query.officeId)
+    }
 
     for (const rating of ratings) {
       if (rating.officeId && !assignedOfficeIds.has(rating.officeId)) {

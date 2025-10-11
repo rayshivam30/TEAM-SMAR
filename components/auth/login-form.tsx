@@ -235,11 +235,11 @@ export function LoginForm() {
               </div>
               <div>
                 <span className="font-medium">Panchayat Logins:</span>
-                <p>• indore.rural@mp.gov.in</p>
-                <p>• bhopal.rural@mp.gov.in</p>
-                <p>• jabalpur.rural@mp.gov.in</p>
-                <p>• gwalior.rural@mp.gov.in</p>
-                <p>• ujjain@mp.gov.in</p>
+                <p>• indore.staff@reyog.gov.in</p>
+                <p>• bhopal.staff@reyog.gov.in</p>
+                <p>• jabalpur.staff@reyog.gov.in</p>
+                <p>• gwalior.staff@reyog.gov.in</p>
+                <p>• ujjain.staff@reyog.gov.in</p>
                 <p>Password: password123</p>
               </div>
               <p className="text-muted-foreground text-xs mt-2">Note: Panchayat accounts can only be created by admin. Admin credentials are provided by the developer.</p>

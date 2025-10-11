@@ -18,7 +18,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
       return NextResponse.json({ error: { code: "FORBIDDEN", message: "Admin access required" } }, { status: 403 })
     }
 
-    const complaintId = params.id
+    const { id: complaintId } = await params
     const body = await request.json()
 
     // 2. Validate the request body

@@ -14,7 +14,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "User not authenticated" } }, { status: 401 })
     }
 
-    const queryId = params.id
+    const { id: queryId } = await params
 
     // Check if user has access to this query
     const query = await prisma.query.findUnique({

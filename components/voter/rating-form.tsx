@@ -33,14 +33,22 @@ export function RatingForm({
   useEffect(() => {
     const checkRating = async () => {
       try {
-        const response = await fetch(`/api/queries/${queryId}/ratings?officeId=${officeId}`)
+        console.log('Checking existing rating for:', { queryId, officeId, userId: user?.id })
+        
+        const response = await fetch(`/api/queries/${queryId}/ratings`)
         if (response.ok) {
           const data = await response.json()
-          const userRating = data.ratings?.find((r: any) => r.userId === user?.id)
+          console.log('Existing ratings data:', data)
+          
+          const userRating = data.ratings?.find((r: any) => r.userId === user?.id && r.officeId === officeId)
+          console.log('Found user rating:', userRating)
+          
           if (userRating) {
             setRating(userRating.rating)
             setHasRated(true)
           }
+        } else {
+          console.error('Failed to fetch existing ratings:', response.status, response.statusText)
         }
       } catch (error) {
         console.error('Error checking rating:', error)
@@ -65,24 +73,31 @@ export function RatingForm({
     setIsSubmitting(true)
 
     try {
-      const response = await fetch("/api/ratings", {
+      console.log('Submitting rating:', { queryId, officeId, rating, officeName, departmentName })
+      
+      const response = await fetch(`/api/queries/${queryId}/ratings`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          officeId,
-          rating,
-          queryId,
-          comment: `Rating for ${officeName} (${departmentName})`,
+          ratings: [{
+            officeId,
+            rating,
+            comment: `Rating for ${officeName} (${departmentName})`,
+          }]
         }),
       })
 
       if (!response.ok) {
         const errorData = await response.json()
-        throw new Error(errorData.error || "Failed to submit rating")
+        console.error('Rating submission failed:', errorData)
+        throw new Error(errorData.error?.message || "Failed to submit rating")
       }
 
+      const result = await response.json()
+      console.log('Rating submitted successfully:', result)
+      
       setHasRated(true)
       toast({
         title: "Thank you!",
