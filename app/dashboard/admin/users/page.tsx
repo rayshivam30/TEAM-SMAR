@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Search, Plus, Users, Trash2, Ban } from "lucide-react"
+import { Search, Users, Trash2, Ban } from "lucide-react"
 import {
   Table,
   TableBody,
@@ -15,8 +15,7 @@ import {
 } from "@/components/ui/table"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Label } from "@/components/ui/label"
+
 
 // Updated User type to match our data (real + mock)
 type User = {
@@ -60,17 +59,7 @@ export default function UsersPage() {
   const [searchTerm, setSearchTerm] = useState("")
   const [panchayatFilter, setPanchayatFilter] = useState("all")
   const [isLoading, setIsLoading] = useState(true)
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
-  const [newUser, setNewUser] = useState({
-    name: "",
-    email: "",
-    role: "VOTER" as "ADMIN" | "PANCHAYAT" | "VOTER",
-    password: "",
-    panchayatId: "" as string | undefined,
-    newPanchayatName: "",
-    newPanchayatEmail: "",
-    newPanchayatPassword: ""
-  })
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -140,96 +129,7 @@ export default function UsersPage() {
     }
   };
 
-  const handleCreateUser = async (e: React.FormEvent) => {
-    e.preventDefault()
-    try {
-      const requestBody: any = {
-        name: newUser.name,
-        email: newUser.email,
-        password: newUser.password,
-        role: newUser.role,
-      };
 
-      // Handle panchayat assignment for both VOTER and PANCHAYAT roles
-      if (newUser.role === 'VOTER' || newUser.role === 'PANCHAYAT') {
-        if (newUser.panchayatId === 'new') {
-          // Include new panchayat details
-          requestBody.newPanchayatName = newUser.newPanchayatName;
-          requestBody.newPanchayatEmail = newUser.newPanchayatEmail;
-          requestBody.newPanchayatPassword = newUser.newPanchayatPassword;
-        } else if (newUser.panchayatId && newUser.panchayatId !== 'none') {
-          // Include existing panchayat ID
-          requestBody.panchayatId = newUser.panchayatId;
-        } else if (newUser.role === 'PANCHAYAT') {
-          throw new Error('Panchayat is required for PANCHAYAT role');
-        }
-      }
-
-      const response = await fetch("/api/admin/users", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody),
-      });
-
-      const responseData = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(responseData.error || "Failed to create user");
-      }
-      
-      // Get the created user with panchayat data
-      const createdUser = responseData.user;
-      
-      // Update the users list with the new user
-      setUsers(prevUsers => [
-        {
-          ...createdUser,
-          status: createdUser.status || "ACTIVE",
-          panchayat: createdUser.panchayat
-            ? {
-                id: createdUser.panchayat.id,
-                name: createdUser.panchayat.name,
-                district: createdUser.panchayat.district,
-                state: createdUser.panchayat.state
-              }
-            : null
-        },
-        ...prevUsers
-      ]);
-      
-      // If a new panchayat was created, update the panchayats list
-      if (newUser.panchayatId === 'new' && createdUser.panchayat) {
-        setPanchayats(prevPanchayats => [
-          {
-            id: createdUser.panchayat.id,
-            name: createdUser.panchayat.name
-          },
-          ...prevPanchayats
-        ]);
-      }
-      
-      // Close the dialog and reset the form
-      setIsCreateDialogOpen(false);
-      
-      setNewUser({
-        name: "",
-        email: "",
-        role: "VOTER",
-        password: "",
-        panchayatId: "",
-        newPanchayatName: "",
-        newPanchayatEmail: "",
-        newPanchayatPassword: ""
-      })
-      setIsCreateDialogOpen(false)
-
-    } catch (error) {
-      console.error("Error creating user:", error)
-      alert(`Error: ${error instanceof Error ? error.message : "Unknown error"}`)
-    }
-  }
 
   const handleBanUser = async (userId: string) => {
     if (userId.startsWith("mock_")) {
@@ -273,126 +173,6 @@ export default function UsersPage() {
             Manage system users and their permissions
           </p>
         </div>
-        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="w-full sm:w-auto">
-              <Plus className="h-4 w-4 mr-2" />
-              Create User
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <form onSubmit={handleCreateUser}>
-              <DialogHeader>
-                <DialogTitle>Create New User</DialogTitle>
-                <DialogDescription>
-                  Fill in the details to create a new user account.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="name" className="text-right">Name</Label>
-                  <Input id="name" value={newUser.name} onChange={(e) => setNewUser({ ...newUser, name: e.target.value })} className="col-span-3" required/>
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="email" className="text-right">Email</Label>
-                  <Input id="email" type="email" value={newUser.email} onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} className="col-span-3" required/>
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="role" className="text-right">Role</Label>
-                  <Select value={newUser.role} onValueChange={(value) => setNewUser({ ...newUser, role: value as "ADMIN" | "PANCHAYAT" | "VOTER" })}>
-                    <SelectTrigger className="col-span-3">
-                      <SelectValue placeholder="Select role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ADMIN">Admin</SelectItem>
-                      <SelectItem value="PANCHAYAT">Panchayat</SelectItem>
-                      <SelectItem value="VOTER">Voter</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="password" className="text-right">Password</Label>
-                  <Input id="password" type="password" value={newUser.password} onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} className="col-span-3" required/>
-                </div>
-                {(newUser.role === "VOTER" || newUser.role === "PANCHAYAT") && (
-                  <div className="grid grid-cols-4 items-start gap-4">
-                    <Label htmlFor="panchayat" className="text-right mt-2">
-                      {newUser.role === "PANCHAYAT" ? "Assign to Panchayat" : "Panchayat"}
-                    </Label>
-                    <div className="col-span-3 space-y-2">
-                      <Select 
-                        value={newUser.panchayatId === 'new' ? 'new' : (newUser.panchayatId || '')}
-                        onValueChange={(value) => {
-                          if (value === 'new') {
-                            setNewUser(prev => ({ ...prev, panchayatId: 'new', newPanchayatName: '' }));
-                          } else {
-                            setNewUser(prev => ({ ...prev, panchayatId: value || undefined, newPanchayatName: '' }));
-                          }
-                        }}
-                        required={newUser.role === "PANCHAYAT"}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder={
-                            newUser.role === "PANCHAYAT" 
-                              ? "Select Panchayat to Assign" 
-                              : "Select Panchayat"
-                          } />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {newUser.role === "VOTER" && (
-                            <SelectItem value="none">No Panchayat</SelectItem>
-                          )}
-                          <SelectItem value="new">+ Add New Panchayat</SelectItem>
-                          {panchayats.map((panchayat) => (
-                            <SelectItem key={panchayat.id} value={panchayat.id}>
-                              {panchayat.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      
-                      {newUser.panchayatId === 'new' && (
-                        <div className="mt-2 space-y-3 p-4 border rounded-md bg-muted/10">
-                          <div className="space-y-1">
-                            <Label className="text-sm font-medium">New Panchayat Details</Label>
-                            <Input
-                              placeholder="Panchayat Name"
-                              value={newUser.newPanchayatName}
-                              onChange={(e) => setNewUser(prev => ({ ...prev, newPanchayatName: e.target.value }))}
-                              required
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <Input
-                              type="email"
-                              placeholder="Panchayat Email"
-                              value={newUser.newPanchayatEmail || ''}
-                              onChange={(e) => setNewUser(prev => ({ ...prev, newPanchayatEmail: e.target.value }))}
-                              required
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <Input
-                              type="password"
-                              placeholder="Panchayat Password"
-                              value={newUser.newPanchayatPassword}
-                              onChange={(e) => setNewUser(prev => ({ ...prev, newPanchayatPassword: e.target.value }))}
-                              required
-                            />
-                            <p className="text-xs text-muted-foreground">Password must be at least 8 characters</p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-              <DialogFooter>
-                <Button type="submit">Create User</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
       </div>
       
       <Card>

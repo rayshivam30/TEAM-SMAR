@@ -96,8 +96,8 @@ export default async function AdminDashboard() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Admin Dashboard</h2>
         <div className="w-full sm:w-auto">
-          <Link href="/dashboard/admin/users">
-            <Button className="w-full sm:w-auto">Manage Users</Button>
+          <Link href="/dashboard/admin/panchayats">
+            <Button className="w-full sm:w-auto">Manage Panchayats</Button>
           </Link>
         </div>
       </div>
