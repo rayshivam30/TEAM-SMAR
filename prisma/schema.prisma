@@ -47,6 +47,8 @@ model Panchayat {
   longitude    Float?
   contactEmail String?
   contactPhone String?
+  email        String?       @unique // Login email for panchayat
+  password     String?       // Login password for panchayat
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   offices      Office[]

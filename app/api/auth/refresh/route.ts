@@ -18,35 +18,73 @@ export async function POST(request: NextRequest) {
     // Verify refresh token
     const payload = await verifyRefreshToken(refreshToken)
 
-    // Get updated user data
-    const user = await prisma.user.findUnique({
-      where: { id: payload.userId },
-      include: { panchayat: true },
-    })
+    // Check if this is a panchayat login
+    if (payload.isPanchayatLogin) {
+      // Get updated panchayat data
+      const panchayat = await prisma.panchayat.findUnique({
+        where: { id: payload.userId },
+      })
 
-    if (!user) {
-      return NextResponse.json({ error: { code: "USER_NOT_FOUND", message: "User not found" } }, { status: 401 })
-    }
+      if (!panchayat || !panchayat.email) {
+        return NextResponse.json({ error: { code: "PANCHAYAT_NOT_FOUND", message: "Panchayat not found" } }, { status: 401 })
+      }
 
-    // Set new auth cookies
-    await setAuthCookies({
-      userId: user.id,
-      email: user.email,
-      role: user.role,
-      panchayatId: user.panchayatId || undefined,
-    })
+      // Set new auth cookies for panchayat
+      await setAuthCookies({
+        userId: panchayat.id,
+        email: panchayat.email,
+        role: "PANCHAYAT",
+        panchayatId: panchayat.id,
+        isPanchayatLogin: true,
+      })
 
-    return NextResponse.json({
-      user: {
-        id: user.id,
+      return NextResponse.json({
+        user: {
+          id: panchayat.id,
+          email: panchayat.email,
+          name: panchayat.name,
+          role: "PANCHAYAT",
+          panchayat: {
+            id: panchayat.id,
+            name: panchayat.name,
+            district: panchayat.district,
+            state: panchayat.state,
+          },
+          isPanchayatLogin: true,
+        },
+      })
+    } else {
+      // Get updated user data
+      const user = await prisma.user.findUnique({
+        where: { id: payload.userId },
+        include: { panchayat: true },
+      })
+
+      if (!user) {
+        return NextResponse.json({ error: { code: "USER_NOT_FOUND", message: "User not found" } }, { status: 401 })
+      }
+
+      // Set new auth cookies for user
+      await setAuthCookies({
+        userId: user.id,
         email: user.email,
-        name: user.name,
         role: user.role,
-        phone: user.phone || undefined,
-        panchayat: user.panchayat,
-        wardNumber: user.wardNumber || undefined,
-      },
-    })
+        panchayatId: user.panchayatId || undefined,
+        isPanchayatLogin: false,
+      })
+
+      return NextResponse.json({
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          phone: user.phone || undefined,
+          panchayat: user.panchayat,
+          wardNumber: user.wardNumber || undefined,
+        },
+      })
+    }
   } catch (error) {
     console.error("Token refresh error:", error)
     return NextResponse.json(

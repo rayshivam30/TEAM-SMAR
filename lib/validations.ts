@@ -167,3 +167,30 @@ export const createNgoRatingSchema = z.object({
   comment: z.string().optional(),
   ngoId: z.string(),
 })
+
+// Panchayat schemas
+export const createPanchayatSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  district: z.string().min(2, "District is required"),
+  state: z.string().min(2, "State is required"),
+  pincode: z.string().min(6, "Valid pincode is required"),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
+  contactEmail: z.string().email("Invalid contact email").optional(),
+  contactPhone: z.string().optional(),
+  email: z.string().email("Invalid login email"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+})
+
+export const updatePanchayatSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters").optional(),
+  district: z.string().min(2, "District is required").optional(),
+  state: z.string().min(2, "State is required").optional(),
+  pincode: z.string().min(6, "Valid pincode is required").optional(),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
+  contactEmail: z.string().email("Invalid contact email").optional(),
+  contactPhone: z.string().optional(),
+  email: z.string().email("Invalid login email").optional(),
+  password: z.string().min(6, "Password must be at least 6 characters").optional(),
+})

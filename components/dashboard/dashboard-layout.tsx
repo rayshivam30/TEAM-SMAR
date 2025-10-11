@@ -17,6 +17,9 @@ interface User {
     id: string
     name: string
   }
+  isPanchayatLogin?: boolean
+  phone?: string
+  wardNumber?: number
 }
 
 interface DashboardLayoutProps {

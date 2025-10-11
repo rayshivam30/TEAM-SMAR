@@ -133,6 +133,12 @@ export default async function AdminDashboard() {
               </Link>
             </Button>
             <Button className="w-full justify-start bg-transparent min-h-10" variant="outline" asChild>
+              <Link href="/dashboard/admin/panchayats">
+                <Building2 className="mr-2 h-4 w-4" />
+                Manage Panchayats
+              </Link>
+            </Button>
+            <Button className="w-full justify-start bg-transparent min-h-10" variant="outline" asChild>
               <Link href="/dashboard/admin/ngos">
                 <Building2 className="mr-2 h-4 w-4" />
                 Manage NGOs

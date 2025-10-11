@@ -12,6 +12,7 @@ export interface JWTPayload {
   email: string
   role: UserRole
   panchayatId?: string
+  isPanchayatLogin?: boolean // Flag to indicate if this is a panchayat login
   [key: string]: any // This allows the interface to be compatible with jose's JWTPayload
 }
 
