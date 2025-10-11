@@ -76,6 +76,60 @@ async function main() {
     prisma.panchayat.create({ data: { name: "Gwalior Rural Panchayat", district: "Gwalior", state: "Madhya Pradesh", pincode: "474001", latitude: 26.2183, longitude: 78.1828, contactEmail: "gwalior.rural@mp.gov.in", contactPhone: "+91-751-2456789" } }),
     prisma.panchayat.create({ data: { name: "Ujjain Panchayat", district: "Ujjain", state: "Madhya Pradesh", pincode: "456001", latitude: 23.1793, longitude: 75.7831, contactEmail: "ujjain@mp.gov.in", contactPhone: "+91-734-2567890" } }),
   ]);
+  
+  // 2. Create 5 Offices for each Panchayat
+  console.log("\n🏤 Creating Offices...")
+  const offices = [];
+  const officeData = [
+      // Indore Offices
+      { name: "PHC Rau", address: "Rau, Indore", depIndex: 0 },
+      { name: "Govt School Simrol", address: "Simrol, Indore", depIndex: 1 },
+      { name: "Water Dept Mhow", address: "Mhow, Indore", depIndex: 2 },
+      { name: "Road Office Depalpur", address: "Depalpur, Indore", depIndex: 3 },
+      { name: "Sanitation Unit Sanwer", address: "Sanwer, Indore", depIndex: 4 },
+      // Bhopal Offices
+      { name: "Water Works Kolar", address: "Kolar, Bhopal", depIndex: 2 },
+      { name: "Road Dept Berasia", address: "Berasia, Bhopal", depIndex: 3 },
+      { name: "Community Hall Phanda", address: "Phanda, Bhopal", depIndex: 0 },
+      { name: "High School Huzur", address: "Huzur, Bhopal", depIndex: 1 },
+      { name: "Electric Substation", address: "Bairagarh, Bhopal", depIndex: 5 },
+      // Jabalpur Offices
+      { name: "Sanitation Office Panagar", address: "Panagar, Jabalpur", depIndex: 4 },
+      { name: "Health Clinic Sihora", address: "Sihora, Jabalpur", depIndex: 0 },
+      { name: "PWD Office Shahpura", address: "Shahpura, Jabalpur", depIndex: 3 },
+      { name: "Water Pump House Kundam", address: "Kundam, Jabalpur", depIndex: 2 },
+      { name: "Education Office Patan", address: "Patan, Jabalpur", depIndex: 1 },
+      // Gwalior Offices
+      { name: "Electricity Board Morar", address: "Morar, Gwalior", depIndex: 5 },
+      { name: "Primary School Ghatigaon", address: "Ghatigaon, Gwalior", depIndex: 1 },
+      { name: "Health Unit Bhitarwar", address: "Bhitarwar, Gwalior", depIndex: 0 },
+      { name: "Sanitation Dept Dabra", address: "Dabra, Gwalior", depIndex: 4 },
+      { name: "Road Inspector Office", address: "Antari, Gwalior", depIndex: 3 },
+      // Ujjain Offices
+      { name: "Health Center Nagda", address: "Nagda, Ujjain", depIndex: 0 },
+      { name: "PWD Office Khachrod", address: "Khachrod, Ujjain", depIndex: 3 },
+      { name: "Water Works Tarana", address: "Tarana, Ujjain", depIndex: 2 },
+      { name: "Education Block Mahidpur", address: "Mahidpur, Ujjain", depIndex: 1 },
+      { name: "Sanitation Office Ghatiya", address: "Ghatiya, Ujjain", depIndex: 4 },
+  ];
+
+  let officeIndex = 0;
+  for (const panchayat of panchayats) {
+      for (let i = 0; i < 5; i++) {
+          const data = officeData[officeIndex++];
+          const office = await prisma.office.create({
+              data: {
+                  name: data.name,
+                  address: data.address,
+                  latitude: panchayat.latitude + (Math.random() - 0.5) * 0.1,
+                  longitude: panchayat.longitude + (Math.random() - 0.5) * 0.1,
+                  departmentId: departments[data.depIndex].id,
+                  panchayatId: panchayat.id,
+              }
+          });
+          offices.push(office);
+      }
+  }
 
   
   // --- FINALIZATION ---
