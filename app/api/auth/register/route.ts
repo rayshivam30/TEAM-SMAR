@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
       userId: user.id,
       email: user.email,
       role: user.role,
-      panchayatId: user.panchayatId,
+      panchayatId: user.panchayat?.id,
     })
 
     return NextResponse.json({
@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
         email: user.email,
         name: user.name,
         role: user.role,
-        panchayatId: user.panchayatId,
+        panchayatId: user.panchayat?.id,
         wardNumber: user.wardNumber,
       },
     })

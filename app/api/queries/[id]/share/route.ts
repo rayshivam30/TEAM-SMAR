@@ -25,7 +25,8 @@ export async function POST(
       select: {
         id: true,
         title: true,
-        userId: true
+        userId: true,
+        shareCount: true
       }
     });
 
