@@ -9,11 +9,16 @@ import { Bell, Users, FileText, Building2, AlertTriangle } from "lucide-react"
 
 // This function now fetches real data
 async function getAdminStats() {
-  const host = headers().get("host")
+  const headerList = await headers()
+  const host = headerList.get("host") || 'localhost:3000'
   const protocol = process.env.NODE_ENV === "development" ? "http" : "https"
-
+  
   const response = await fetch(`${protocol}://${host}/api/admin/stats`, {
-    headers: new Headers(headers()),
+    headers: {
+      'x-user-role': 'ADMIN',
+      'cookie': headerList.get('cookie') || ''
+    },
+    cache: 'no-store' // Ensure we get fresh data
   })
 
   if (!response.ok) {
@@ -24,7 +29,6 @@ async function getAdminStats() {
       totalComplaints: 0,
       activeUsers: 0,
       totalPanchayats: 0,
-      recentNotifications: [],
     }
   }
 
@@ -81,62 +85,8 @@ function AdminStatsCards({ stats }: { stats: any }) {
   )
 }
 
-function RecentNotifications({ notifications }: { notifications: any[] }) {
-  const getTypeColor = (type: string) => {
-    switch (type) {
-      case "SUCCESS":
-      case "query_resolved":
-        return "bg-green-100 text-green-800"
-      case "WARNING":
-        return "bg-yellow-100 text-yellow-800"
-      case "ERROR":
-        return "bg-red-100 text-red-800"
-      default:
-        return "bg-blue-100 text-blue-800"
-    }
-  }
 
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Bell className="h-5 w-5" />
-          Recent Notifications
-        </CardTitle>
-        <CardDescription>Latest system activities and alerts</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {notifications && notifications.length > 0 ? (
-          <div className="space-y-4">
-            {notifications.map((notification) => (
-              <div key={notification.id} className="flex items-start justify-between space-x-4">
-                <div className="space-y-1">
-                  <p className="text-sm font-medium leading-none">{notification.title}</p>
-                  <p className="text-sm text-muted-foreground">{notification.message}</p>
-                  <p className="text-xs text-muted-foreground">{notification.time}</p>
-                </div>
-                <Badge className={getTypeColor(notification.type)}>{notification.type.split("_")[0]}</Badge>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-8 text-muted-foreground">
-            <p>No new notifications.</p>
-          </div>
-        )}
 
-        {/* --- THIS BUTTON IS NOW CONDITIONALLY RENDERED --- */}
-        {notifications && notifications.length > 0 && (
-          <Button variant="outline" className="w-full mt-4 bg-transparent" asChild>
-            <Link href="/dashboard/admin/notifications">
-              View All Notifications
-            </Link>
-          </Button>
-        )}
-      </CardContent>
-    </Card>
-  )
-}
 
 export default async function AdminDashboard() {
   const stats = await getAdminStats()
@@ -157,9 +107,7 @@ export default async function AdminDashboard() {
       </Suspense>
 
       <div className="grid gap-4 md:gap-6 lg:grid-cols-7">
-        <div className="lg:col-span-4 order-2 lg:order-1">
-          <RecentNotifications notifications={stats.recentNotifications} />
-        </div>
+        
         <Card className="lg:col-span-3 order-1 lg:order-2">
           <CardHeader>
             <CardTitle>Quick Actions</CardTitle>
