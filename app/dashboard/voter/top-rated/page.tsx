@@ -271,25 +271,6 @@ export default function TopRatedOfficesPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Panchayat</label>
-              <Select 
-                value={filters.panchayat} 
-                onValueChange={(value) => setFilters(prev => ({ ...prev, panchayat: value }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={user?.panchayat ? user.panchayat.name : "All panchayats"} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All panchayats</SelectItem>
-                  {panchayats.map((panchayat) => (
-                    <SelectItem key={panchayat.id} value={panchayat.id}>
-                      {panchayat.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
           </div>
         </CardContent>
       </Card>
