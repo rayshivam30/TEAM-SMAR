@@ -92,3 +92,11 @@ export const updateUserSchema = z.object({
   panchayatId: z.string().min(1, "Please select a Panchayat").optional(),
   wardNumber: z.number().int().min(1, "Ward number must be a positive integer").optional(),
 })
+
+// Service stat schema
+export const serviceStatSchema = z.object({
+  category: z.string().min(2, "Category is required"),
+  metric: z.string().min(2, "Metric is required"),
+  value: z.number().min(0, "Value must be non-negative"),
+  unit: z.string().optional(),
+})
