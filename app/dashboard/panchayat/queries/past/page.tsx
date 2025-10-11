@@ -80,7 +80,9 @@ export default function PastQueriesPage() {
       if (response.ok) {
         const data = await response.json()
         const allQueries = data.queries || []
-        const pastQueries = allQueries.filter((q: Query) => ["RESOLVED", "DECLINED"].includes(q.status))
+        const pastQueries = allQueries.filter((q: Query) => 
+          ["RESOLVED", "DECLINED", "CLOSED", "REJECTED"].includes(q.status.toUpperCase())
+        )
         setQueries(pastQueries)
         setFilteredQueries(pastQueries)
       }
