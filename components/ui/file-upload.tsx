@@ -21,6 +21,7 @@ interface UploadedFile {
   type: string
   url: string
   uploadProgress?: number
+  publicId?: string
 }
 
 export function FileUpload({
@@ -65,45 +66,51 @@ export function FileUpload({
     setIsUploading(true)
 
     try {
-      // Get signed upload URL
-      const signResponse = await fetch("/api/uploads/sign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          filename: file.name,
-          contentType: file.type,
-        }),
-      })
+      // Create form data for file upload
+      const formData = new FormData()
+      formData.append('file', file)
 
-      const signData = await signResponse.json()
-
-      if (!signResponse.ok) {
-        throw new Error(signData.error?.message || "Failed to get upload URL")
-      }
-
-      // Simulate upload progress
-      const progressInterval = setInterval(() => {
-        setFiles((prev) =>
-          prev.map((f) => (f.id === fileId ? { ...f, uploadProgress: Math.min((f.uploadProgress || 0) + 10, 90) } : f)),
-        )
-      }, 100)
-
-      // Upload file (simplified - in real implementation, you'd upload to the signed URL)
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-
-      clearInterval(progressInterval)
-
-      // Update file with final URL
-      const updatedFiles = files.map((f) =>
-        f.id === fileId ? { ...f, url: signData.downloadUrl, uploadProgress: 100 } : f,
+      // Show upload progress
+      setFiles((prev) =>
+        prev.map((f) => (f.id === fileId ? { ...f, uploadProgress: 50 } : f))
       )
 
-      setFiles(updatedFiles)
-      onFilesChange(updatedFiles)
+      // Upload file directly to /api/upload
+      const uploadResponse = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      })
+
+      const uploadData = await uploadResponse.json()
+
+      if (!uploadResponse.ok) {
+        throw new Error(uploadData.error?.message || "Upload failed")
+      }
+
+      // Update progress to 100%
+      setFiles((prev) =>
+        prev.map((f) => 
+          f.id === fileId 
+            ? { 
+                ...f, 
+                url: uploadData.data.file.url, 
+                uploadProgress: 100,
+                publicId: uploadData.data.file.publicId 
+              } 
+            : f
+        )
+      )
+
+      // Notify parent component with updated files
+      setFiles((prev) => {
+        onFilesChange(prev)
+        return prev
+      })
+
     } catch (error) {
       console.error("Upload failed:", error)
       setFiles((prev) => prev.filter((f) => f.id !== fileId))
-      alert("Upload failed. Please try again.")
+      alert(`Upload failed: ${error instanceof Error ? error.message : 'Unknown error'}`)
     } finally {
       setIsUploading(false)
     }
