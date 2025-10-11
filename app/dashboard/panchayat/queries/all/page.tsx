@@ -143,8 +143,29 @@ export default function AllQueriesPage() {
   const fetchQueries = async () => {
     setIsLoading(true)
     try {
-      const response = await fetch("/api/queries")
-      if (!response.ok) throw new Error("Network response was not ok")
+      const authUser = JSON.parse(localStorage.getItem('user') || '{}')
+      
+      const url = new URL('/api/queries', window.location.origin)
+      const headers: Record<string, string> = {
+        'x-user-id': authUser.id,
+        'x-user-role': authUser.role
+      }
+
+      if (authUser.panchayat?.id) {
+        headers['x-user-panchayat-id'] = authUser.panchayat.id
+      }
+
+      const response = await fetch(url.toString(), { headers })
+      
+      if (!response.ok) {
+        if (response.status === 401) {
+          console.error('Authentication failed. Please log in again.')
+          localStorage.removeItem('user')
+          window.location.href = '/auth/login'
+        }
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+      
       const data = await response.json()
       const allQueries = data.queries || []
       const pendingQueries = allQueries.filter(
