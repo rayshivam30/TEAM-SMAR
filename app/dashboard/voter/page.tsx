@@ -63,7 +63,7 @@ export default function VoterDashboard() {
         }
 
         const [queriesRes, complaintsRes] = await Promise.all([
-          fetch("/api/queries?scope=user&limit=5", { headers }),
+          fetch("/api/queries?scope=user&limit=10", { headers }),
           fetch("/api/complaints?scope=user&limit=3", { headers }),
         ])
 
@@ -218,7 +218,7 @@ export default function VoterDashboard() {
                 ) : recentQueries.length > 0 ? (
                   <div className="divide-y">
                     {recentQueries.map((query) => (
-                      <Link key={query.id} href={`/dashboard/voter/queries/${query.id}`} className="block hover:bg-muted/50 transition-colors">
+                      <Link key={query.id} href={`/dashboard/voter/queries/details/${query.id}`} className="block hover:bg-muted/50 transition-colors">
                         <div className="flex items-start sm:items-center justify-between p-3 sm:p-4">
                           <div className="flex items-start space-x-2 sm:space-x-3">
                             <div className="p-1.5 sm:p-2 rounded-lg bg-blue-50 dark:bg-blue-900/30 mt-0.5">
