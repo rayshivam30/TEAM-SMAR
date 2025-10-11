@@ -38,9 +38,33 @@ export default function VoterDashboard() {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
+        // Get user data from auth context
+        const authResponse = await fetch("/api/auth/refresh", { method: "POST" });
+        if (!authResponse.ok) {
+          console.error("Failed to get user data");
+          setIsLoading(false);
+          return;
+        }
+        
+        const { user } = await authResponse.json();
+        if (!user) {
+          console.error("No user data available");
+          setIsLoading(false);
+          return;
+        }
+
+        const headers: Record<string, string> = {
+          'x-user-id': user.id,
+          'x-user-role': user.role
+        };
+
+        if (user.panchayat?.id) {
+          headers['x-user-panchayat-id'] = user.panchayat.id;
+        }
+
         const [queriesRes, complaintsRes] = await Promise.all([
-          fetch("/api/queries?scope=user&limit=5"),
-          fetch("/api/complaints?scope=user&limit=3"),
+          fetch("/api/queries?scope=user&limit=5", { headers }),
+          fetch("/api/complaints?scope=user&limit=3", { headers }),
         ])
 
         if (queriesRes.ok) {
@@ -48,7 +72,7 @@ export default function VoterDashboard() {
           const queries = queriesData.queries || []
           setRecentQueries(queries)
 
-          const allQueriesRes = await fetch("/api/queries?scope=user")
+          const allQueriesRes = await fetch("/api/queries?scope=user", { headers })
           if (allQueriesRes.ok) {
               const allQueriesData = await allQueriesRes.json()
               const allQueries = allQueriesData.queries || []
@@ -67,7 +91,7 @@ export default function VoterDashboard() {
           const complaintsData = await complaintsRes.json()
           const complaints = complaintsData.complaints || []
           setRecentComplaints(complaints)
-           const allComplaintsRes = await fetch("/api/complaints?scope=user");
+           const allComplaintsRes = await fetch("/api/complaints?scope=user", { headers });
            if (allComplaintsRes.ok) {
              const allComplaintsData = await allComplaintsRes.json();
              setStats((prev) => ({
