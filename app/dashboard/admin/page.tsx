@@ -1,18 +1,17 @@
-
 import { Suspense } from "react"
-import { headers } from "next/headers" 
+import { headers } from "next/headers"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { Bell, Users, FileText, Building2, AlertTriangle } from "lucide-react"
+import { Bell, Users, FileText, Building2, AlertTriangle, Activity, Clock } from "lucide-react"
 
 // This function now fetches real data
 async function getAdminStats() {
   const headerList = await headers()
   const host = headerList.get("host") || 'localhost:3000'
   const protocol = process.env.NODE_ENV === "development" ? "http" : "https"
-  
+
   const response = await fetch(`${protocol}://${host}/api/admin/stats`, {
     headers: {
       'x-user-role': 'ADMIN',
@@ -107,10 +106,13 @@ export default async function AdminDashboard() {
       </Suspense>
 
       <div className="grid gap-4 md:gap-6 lg:grid-cols-7">
-        
-        <Card className="lg:col-span-3 order-1 lg:order-2">
+        {/* Quick Actions */}
+        <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Activity className="h-5 w-5" />
+              Quick Actions
+            </CardTitle>
             <CardDescription>Common administrative tasks</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -144,6 +146,49 @@ export default async function AdminDashboard() {
                 Manage NGOs
               </Link>
             </Button>
+          </CardContent>
+        </Card>
+
+        {/* Recent Activity */}
+        <Card className="lg:col-span-4">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="h-5 w-5" />
+              Recent Activity
+            </CardTitle>
+            <CardDescription>Latest system events</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="h-2 w-2 bg-blue-500 rounded-full mt-2"></div>
+                <div className="flex-1">
+                  <p className="text-sm font-medium">New panchayat registered</p>
+                  <p className="text-xs text-muted-foreground">2 minutes ago</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="h-2 w-2 bg-green-500 rounded-full mt-2"></div>
+                <div className="flex-1">
+                  <p className="text-sm font-medium">Query resolved successfully</p>
+                  <p className="text-xs text-muted-foreground">15 minutes ago</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="h-2 w-2 bg-yellow-500 rounded-full mt-2"></div>
+                <div className="flex-1">
+                  <p className="text-sm font-medium">New complaint received</p>
+                  <p className="text-xs text-muted-foreground">1 hour ago</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="h-2 w-2 bg-purple-500 rounded-full mt-2"></div>
+                <div className="flex-1">
+                  <p className="text-sm font-medium">User registration spike</p>
+                  <p className="text-xs text-muted-foreground">3 hours ago</p>
+                </div>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
