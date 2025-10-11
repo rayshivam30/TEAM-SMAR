@@ -132,7 +132,7 @@ function NewComplaintContent() {
 
   if (loadingQuery) {
     return (
-      <div className="container mx-auto p-6 max-w-3xl">
+      <div className="container mx-auto p-6 max-w">
         <div className="mb-6">
           <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
         </div>
@@ -165,7 +165,7 @@ function NewComplaintContent() {
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-3xl">
+    <div className="container mx-auto p-6 max-w">
       <div className="mb-6">
         <Link href="/dashboard/voter/my-queries" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="mr-2 h-4 w-4" />

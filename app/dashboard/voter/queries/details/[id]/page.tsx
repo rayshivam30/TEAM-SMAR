@@ -152,7 +152,7 @@ export default async function QueryDetailsPage({ params }: { params: { id: strin
     }
 
     return (
-      <div className="container mx-auto p-4 md:p-8 max-w-5xl">
+      <div className="container mx-auto p-4 md:p-8 max-w">
         <div className="mb-6">
           <Link href="/dashboard/voter/queries">
             <Button variant="outline" className="flex items-center gap-2 transition-colors">

@@ -2,6 +2,8 @@
 
 **Empowering rural governance through digital connectivity**
 
+🌐 **Live Demo**: [https://team-smar.vercel.app](https://team-smar.vercel.app)
+
 ReYog is a comprehensive digital platform designed to bridge the gap between rural citizens and their local government. It enables citizens to raise queries, track government services, and engage with panchayats and government offices in a transparent and efficient manner.
 
 ## 🌟 Features

@@ -184,7 +184,7 @@ export default function ProfilePage() {
   if (!user) {
     return (
       <div className="container mx-auto py-8 px-4">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Profile Header Skeleton */}
             <div className="lg:col-span-3">
@@ -235,7 +235,7 @@ export default function ProfilePage() {
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w mx-auto">
         {/* Profile Header */}
         <div className="mb-8">
           <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-xl p-8 border border-blue-100 dark:bg-none dark:bg-slate-900 dark:border-slate-700">
