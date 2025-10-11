@@ -9,7 +9,6 @@ export async function GET(request: NextRequest) {
     const userId = request.headers.get("x-user-id")
     const userRole = request.headers.get("x-user-role") as UserRole
     const panchayatId = request.headers.get("x-user-panchayat-id")
-
     if (!userId) {
       return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "User not authenticated" } }, { status: 401 })
     }

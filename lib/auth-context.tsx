@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useState } from "react"
 import type { UserRole } from "@prisma/client"
 
 interface User {
+  phone: React.JSX.Element
   id: string
   email: string
   name: string

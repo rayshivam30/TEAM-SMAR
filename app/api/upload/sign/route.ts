@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     try {
       // Create a signed upload URL using Vercel Blob
-      const blob = await put(uniqueFilename, new Uint8Array(), {
+      const blob = await put(uniqueFilename, Buffer.from([]), {
         access: "public",
         contentType,
       })

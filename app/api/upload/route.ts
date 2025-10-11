@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { verifyToken } from "@/lib/auth"
-import { v2 as cloudinary } from 'cloudinary'
+import { v2 as cloudinary, UploadApiResponse, UploadApiErrorResponse } from 'cloudinary'
 import { cookies } from 'next/headers'
 
 // Configure Cloudinary with environment variables
@@ -141,7 +141,7 @@ export async function POST(request: NextRequest) {
     
     // Upload to Cloudinary
     console.log('Uploading to Cloudinary...')
-    const result = await new Promise((resolve, reject) => {
+    const result = await new Promise<UploadApiResponse>((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
           resource_type: 'auto',
@@ -150,12 +150,15 @@ export async function POST(request: NextRequest) {
           overwrite: false,
           invalidate: true,
         },
-        (error, result) => {
+        (error: UploadApiErrorResponse | undefined, callResult: UploadApiResponse | undefined) => {
           if (error) {
             console.error('Cloudinary upload error:', error)
-            return reject(error)
+            return reject(new Error(error.message || 'Upload failed'))
           }
-          resolve(result)
+          if (!callResult) {
+            return reject(new Error('No result returned from Cloudinary'))
+          }
+          resolve(callResult)
         }
       )
       
