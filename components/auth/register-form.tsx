@@ -12,7 +12,7 @@ import { registerSchema } from "@/lib/validations"
 import type { z } from "zod"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { AlertCircle, Loader2, UserPlus, Mail, Phone, Lock, MapPin, Eye, EyeOff, Home } from "lucide-react"
+import { AlertCircle, Loader2, UserPlus, Mail, Phone, Lock, MapPin, Eye, EyeOff, Home, ArrowLeft } from "lucide-react"
 import Link from "next/link"
 
 type RegisterFormData = z.infer<typeof registerSchema>
@@ -104,9 +104,17 @@ export function RegisterForm() {
   const togglePasswordVisibility = () => setShowPassword(!showPassword)
 
   return (
-    <Card className="w-full max-w-lg mx-auto shadow-lg border-border/60 animate-fade-in">
-      <CardHeader className="text-center space-y-2">
-        <CardTitle className="text-xl sm:text-2xl font-bold">Create an Account</CardTitle>
+    <Card className="w-full max-w-lg mx-auto shadow-lg border-border/60 animate-fade-in relative">
+      <Button 
+        variant="ghost" 
+        size="sm" 
+        className="absolute top-4 left-4"
+        onClick={() => router.push('/')}
+      >
+        <ArrowLeft className="h-4 w-4 mr-1" /> Back
+      </Button>
+      <CardHeader className="text-center space-y-2 pt-12">
+        <CardTitle className="text-xl sm:text-2xl font-bold">Create an Account (Voter Only)</CardTitle>
         <CardDescription className="text-sm sm:text-base">
           Register to access government services and raise queries
         </CardDescription>
